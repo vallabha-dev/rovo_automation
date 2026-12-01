@@ -1,0 +1,213 @@
+JQL query- "team name[dropdown]" IN () AND issuetype != Sub-task AND issuetype != "Production Issue" AND issuetype != Epic AND (duedate <= now() AND duedate != now() OR duedate = EMPTY) AND Sprint IN openSprints() AND status NOT IN (Approved, Completed, Rejected, Resolved, Rollbacked, Released., Released, Merged, Declined, Done, Closed, Cancelled, Canceled, "Product UAT") ORDER BY "cf[10468]" ASC, created DESC
+  ------------html code- for table view-----------------
+  <div style="font-family: Arial, sans-serif; color: #242424; font-size: 14px;">
+
+  <!-- Header -->
+  <div style="background-color: #1F4E79; color: #ffffff; padding: 16px; border-radius: 6px 6px 0 0;">
+    <h2 style="margin: 0; font-size: 19px;">
+      HERCULES – DAILY SPRINT DUE DATE REPORT
+    </h2>
+    <p style="margin: 6px 0 0; font-size: 12px;">
+      Automated Sprint Monitoring | Daily Report
+    </p>
+  </div>
+
+  <!-- Body Container -->
+  <div style="padding: 16px; border: 1px solid #dddddd;">
+    <p>Good morning, Team!</p>
+
+    <!-- Sprint Issue Count -->
+    <div style="background-color: #EAF2F8; padding: 12px; border-radius: 5px; margin: 12px 0;">
+      <strong>Matching active sprint issues:</strong>
+      <span style="font-size: 20px; color: #1F4E79; font-weight: bold;">
+        {{lookupIssues.size}}
+      </span>
+    </div>
+
+    <h3 style="color: #1F4E79; border-bottom: 2px solid #1F4E79; padding-bottom: 8px; margin-top: 20px;">
+      Issues Requiring Attention
+    </h3>
+
+    <!-- Issues Table -->
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin: 14px 0;">
+      <thead>
+        <tr style="background-color: #1F4E79; color: #ffffff;">
+          <th style="padding: 10px 8px; border: 1px solid #1F4E79; text-align: left; width: 90px;">Key</th>
+          <th style="padding: 10px 8px; border: 1px solid #1F4E79; text-align: left;">Summary</th>
+          <th style="padding: 10px 8px; border: 1px solid #1F4E79; text-align: left; width: 130px;">Assignee</th>
+          <th style="padding: 10px 8px; border: 1px solid #1F4E79; text-align: center; width: 100px;">Status</th>
+          <th style="padding: 10px 8px; border: 1px solid #1F4E79; text-align: center; width: 95px;">Due Date</th>
+          <th style="padding: 10px 8px; border: 1px solid #1F4E79; text-align: center; width: 85px;">RAG</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#lookupIssues}}
+        <tr>
+          <!-- Key -->
+          <td style="padding: 8px; border: 1px solid #dddddd; vertical-align: top; white-space: nowrap;">
+            <a href="https://sdsupport.atlassian.net/browse/{{key}}"
+               style="color: #1F4E79; font-weight: bold; text-decoration: none;">
+              {{key}}
+            </a>
+          </td>
+
+          <!-- Summary -->
+          <td style="padding: 8px; border: 1px solid #dddddd; vertical-align: top;">
+            {{summary}}
+          </td>
+
+          <!-- Assignee: uses fallback pipe | to handle unassigned safely -->
+          <td style="padding: 8px; border: 1px solid #dddddd; vertical-align: top;">
+            {{assignee.displayName|Unassigned}}
+          </td>
+
+          <!-- Status -->
+          <td style="padding: 8px; border: 1px solid #dddddd; vertical-align: top; text-align: center;">
+            {{status.name}}
+          </td>
+
+          <!-- Due Date: camelCase dueDate with pipe fallback -->
+          <td style="padding: 8px; border: 1px solid #dddddd; vertical-align: top; text-align: center; white-space: nowrap;">
+            {{dueDate.jiraDate|Not Set}}
+          </td>
+
+          <!-- RAG Column -->
+          <td style="padding: 8px; border: 1px solid #dddddd; vertical-align: top; text-align: center;">
+            <!-- OPTION 1: If RAG is a custom field in Jira -->
+            {{#if(exists(RAG))}}
+              <span style="font-weight: bold; padding: 2px 7px; border-radius: 3px; font-size: 11px; display: inline-block;">
+                {{RAG.value|RAG}}
+              </span>
+            {{/}}
+
+            <!-- OPTION 2: If calculating dynamically from Due Date -->
+            {{^RAG}}
+              {{#if(not(exists(dueDate)))}}
+                <span style="background-color: #FFF0B3; color: #8F4B00; font-weight: bold; padding: 2px 7px; border-radius: 3px; font-size: 11px; display: inline-block;">AMBER (No Date)</span>
+              {{/}}
+              {{#if(exists(dueDate))}}
+                {{#if(dueDate.isBefore(now))}}
+                  <span style="background-color: #FFEBE6; color: #DE350B; font-weight: bold; padding: 2px 7px; border-radius: 3px; font-size: 11px; display: inline-block;">RED</span>
+                {{/}}
+                {{#if(and(dueDate.isAfter(now), now.plusDays(2).isAfter(dueDate)))}}
+                  <span style="background-color: #FFF0B3; color: #8F4B00; font-weight: bold; padding: 2px 7px; border-radius: 3px; font-size: 11px; display: inline-block;">AMBER</span>
+                {{/}}
+                {{#if(dueDate.isAfter(now.plusDays(2)))}}
+                  <span style="background-color: #E3FCEF; color: #006644; font-weight: bold; padding: 2px 7px; border-radius: 3px; font-size: 11px; display: inline-block;">GREEN</span>
+                {{/}}
+              {{/}}
+            {{/}}
+          </td>
+        </tr>
+        {{/lookupIssues}}
+      </tbody>
+    </table>
+
+    <!-- Action Callout -->
+    <div style="background-color: #FFF4E5; border-left: 4px solid #E5A000; padding: 12px; margin-top: 18px;">
+      <strong>Action Required</strong>
+      <p style="margin: 8px 0 0;">
+        Please prioritize overdue tasks, complete today's commitments, and update missing due dates.
+      </p>
+    </div>
+
+    <p style="margin-top: 16px;">
+      Kindly ensure Jira status and blockers are updated before the daily Scrum.
+    </p>
+  </div>
+
+  <!-- Footer -->
+  <div style="background-color: #F2F2F2; padding: 12px; text-align: center; font-size: 11px; color: #666666; border-radius: 0 0 6px 6px;">
+    Automated notification – Hercules Sprint Monitoring
+  </div>
+
+--------------------------------------List View-html code------------------------
+
+<div style="font-family: Arial, sans-serif; color: #242424; font-size: 14px;">
+
+  <div style="background-color: #1F4E79; color: #ffffff; padding: 16px; border-radius: 6px 6px 0 0;">
+    <h2 style="margin: 0; font-size: 19px;">
+      HERCULES – DAILY SPRINT DUE DATE REPORT
+    </h2>
+    <p style="margin: 6px 0 0; font-size: 12px;">
+      Automated Sprint Monitoring | Daily Report
+    </p>
+  </div>
+
+  <div style="padding: 16px; border: 1px solid #dddddd;">
+
+    <p>Good morning, Team!</p>
+
+    <div style="background-color: #EAF2F8; padding: 12px; border-radius: 5px; margin: 12px 0;">
+      <strong>Matching active sprint issues:</strong>
+      <span style="font-size: 20px; color: #1F4E79; font-weight: bold;">
+        {{lookupIssues.size}}
+      </span>
+    </div>
+
+    <h3 style="color: #1F4E79; border-bottom: 2px solid #1F4E79; padding-bottom: 8px;">
+      Issues Requiring Attention
+    </h3>
+
+    {{#lookupIssues}}
+
+    <div style="border: 1px solid #dddddd; border-left: 4px solid #E5A000; border-radius: 5px; padding: 12px; margin: 12px 0;">
+
+      <h3 style="margin: 0 0 10px; color: #1F4E79;">
+        {{key}} – {{summary}}
+      </h3>
+
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <tr>
+          <td style="padding: 6px; font-weight: bold; width: 120px;">Assignee</td>
+          <td style="padding: 6px;">{{assignee.displayName}}</td>
+        </tr>
+        <tr style="background-color: #F5F7F9;">
+  <td style="padding: 6px; font-weight: bold;">Due Date</td>
+  <td style="padding: 6px;">
+    {{dueDate.jiraDate|Not Set}}
+  </td>
+</tr>
+        <tr>
+          <td style="padding: 6px; font-weight: bold;">Status</td>
+          <td style="padding: 6px;">{{status.name}}</td>
+        </tr>
+        <tr style="background-color: #F5F7F9;">
+          <td style="padding: 6px; font-weight: bold;">Priority</td>
+          <td style="padding: 6px;">{{priority.name}}</td>
+        </tr>
+      </table>
+
+      <p style="margin: 12px 0 0;">
+        <a href="{{baseUrl}}/browse/{{key}}"
+           style="background-color: #1F4E79; color: #ffffff; padding: 8px 12px; text-decoration: none; border-radius: 4px; display: inline-block;">
+          View Jira Issue
+        </a>
+      </p>
+
+    </div>
+
+    {{/lookupIssues}}
+
+    <div style="background-color: #FFF4E5; border-left: 4px solid #E5A000; padding: 12px; margin-top: 18px;">
+      <strong>Action Required</strong>
+      <p style="margin: 8px 0 0;">
+        Please prioritize overdue tasks, complete today's commitments,
+        and update missing due dates.
+      </p>
+    </div>
+
+    <p style="margin-top: 16px;">
+      Kindly ensure Jira status and blockers are updated before the daily Scrum.
+    </p>
+
+  </div>
+
+  <div style="background-color: #F2F2F2; padding: 12px; text-align: center; font-size: 11px; color: #666666; border-radius: 0 0 6px 6px;">
+    Automated notification – Hercules Sprint Monitoring
+  </div>
+
+</div>
+
+
+</div>
