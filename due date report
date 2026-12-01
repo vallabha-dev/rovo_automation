@@ -1,5 +1,11 @@
-JQL query- "team name[dropdown]" IN () AND issuetype != Sub-task AND issuetype != "Production Issue" AND issuetype != Epic AND (duedate <= now() AND duedate != now() OR duedate = EMPTY) AND Sprint IN openSprints() AND status NOT IN (Approved, Completed, Rejected, Resolved, Rollbacked, Released., Released, Merged, Declined, Done, Closed, Cancelled, Canceled, "Product UAT") ORDER BY "cf[10468]" ASC, created DESC
-  ------------html code- for table view-----------------
+-----------------------JQL query---------------------------- 
+"team name[dropdown]" IN () AND issuetype != Sub-task AND issuetype != "Production Issue" AND issuetype != Epic AND (duedate <= now() AND duedate != now() OR duedate = EMPTY) AND Sprint IN openSprints() AND status NOT IN (Approved, Completed, Rejected, Resolved, Rollbacked, Released., Released, Merged, Declined, Done, Closed, Cancelled, Canceled, "Product UAT") ORDER BY "cf[10468]" ASC, created DESC
+--------------------{{smart values}} condition------------------
+Compares two values using smart values and regular expressions.
+First value	{{lookupIssues.size}}
+Condition	greater than
+Second value	0
+----------------html code- for table view-----------------
   <div style="font-family: Arial, sans-serif; color: #242424; font-size: 14px;">
 
   <!-- Header -->
