@@ -1,0 +1,538 @@
+---------------Subject---------------
+Sprint Delivery & Predictability Overview | {{currentSprint}} — {{now.format("dd MMM yyyy")}}
+----------Delivered Items----------------
+JQL 1-Sprint IN openSprints() AND "Team Name[Dropdown]" IN (Hercules, Spectre, "The A Team", Marvels, Knights, Avengers) AND status IN (Closed, Completed, "Product UAT", Merged, "Released to Certification", "Ready for Release", Approved, "Customer Acceptance", "Client Handover", "Product Owner Acceptance", Released, "Released.") AND issuetype NOT IN (subTaskIssueTypes(), "Impediment - Account Management", Impediments)
+variable-deliveredSP
+smart value- {{lookupIssues.Story Points.sum|0}}
+variable- deliveredCount
+SMart value- {{lookupIssues.size|0}}
+----------In QA Items--------------------
+JQL 2: Sprint IN openSprints() AND "Team Name[Dropdown]" IN (Hercules, Spectre, "The A Team", Marvels, Knights, Avengers) AND status IN ("Ready for QA", "In QA", "In Review") AND issuetype NOT IN (subTaskIssueTypes(), "Impediment - Account Management", Impediments)
+variable-inqaSP
+smart value- {{lookupIssues.Story Points.sum|0}}
+variable- inqaCount
+SMart value- {{lookupIssues.size|0}}
+------------In Progress Items-------------
+JQL 3: Sprint IN openSprints() AND "Team Name[Dropdown]" IN (Hercules, Spectre, "The A Team", Marvels, Knights, Avengers) AND status IN ("In Development", "In progress") AND issuetype NOT IN (subTaskIssueTypes(), "Impediment - Account Management", Impediments)
+variable-inprogressSP
+smart value- {{lookupIssues.Story Points.sum|0}}
+variable- inprogressCount
+SMart value- {{lookupIssues.size|0}}
+------------Ready Items------------------
+JQL 4: Sprint IN openSprints() AND "Team Name[Dropdown]" IN (Hercules, Spectre, "The A Team", Marvels, Knights, Avengers) AND status IN ("READY FOR DEVELOPMENT", "To Be Started") AND issuetype NOT IN (subTaskIssueTypes(), "Impediment - Account Management", Impediments)
+variable-readySP
+smart value- {{lookupIssues.Story Points.sum|0}}
+variable- readyCount
+SMart value- {{lookupIssues.size|0}}
+---------------Awaiting Items-----------
+JQL 5: Sprint IN openSprints() AND "Team Name[Dropdown]" IN (Hercules, Spectre, "The A Team", Marvels, Knights, Avengers) AND status IN ("AWAITING INFO") AND issuetype NOT IN (subTaskIssueTypes(), "Impediment - Account Management", Impediments)
+variable-awaitingSP
+smart value- {{lookupIssues.Story Points.sum|0}}
+variable- awaitingCount
+SMart value- {{lookupIssues.size|0}}
+-----------Total------
+variable-totalSprintSP
+smart value- {{#math}}{{deliveredSP}} + {{inqaSP}} + {{inprogressSP}} + {{readySP}} + {{awaitingSP}}{{/}}
+variable- predictableSP
+SMart value- {{#math}}{{deliveredSP}} + {{inqaSP}}{{/}}
+---------Sprint Value-------
+variable-currentSprint
+smart value-{{lookupIssues.first.customfield_10010.last.name}}
+
+----------------Email Body-----------------
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprint Delivery &amp; Predictability Overview</title>
+<style type="text/css">
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #F4F5F7;
+    margin: 0;
+    padding: 16px;
+    color: #091E42;
+    -webkit-font-smoothing: antialiased;
+    width: 100%;
+  }
+  .container {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #DCDFE4;
+    box-shadow: 0 2px 4px rgba(9, 30, 66, 0.08);
+  }
+
+  /* Header */
+  .header-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #0747A6;
+  }
+  .header-table td {
+    padding: 20px 24px;
+    vertical-align: middle;
+  }
+  .header-title {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.2px;
+  }
+  .header-subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: #DEEBFF;
+    font-weight: 400;
+  }
+  .sprint-badge-corner {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  .content {
+    padding: 20px 24px 28px 24px;
+  }
+
+  /* Section Headings */
+  .section-heading-highlight {
+    background-color: #E9F2FF;
+    border-left: 4px solid #0C66E4;
+    color: #0055CC;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 8px 12px;
+    margin: 22px 0 12px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .section-heading-danger {
+    background-color: #FFECEB;
+    border-left: 4px solid #E34935;
+    color: #AE2E24;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 8px 12px;
+    margin: 24px 0 12px 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Executive Summary Box */
+  .summary-box {
+    background: #F7F8F9;
+    border-left: 4px solid #0055CC;
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #172B4D;
+  }
+
+  /* KPI Tiles */
+  .grid-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 20px;
+  }
+  .grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 6px;
+    margin: 0;
+    min-width: 520px;
+  }
+  .kpi-card {
+    background: #FAFBFC;
+    border: 1px solid #DCDFE4;
+    border-radius: 6px;
+    padding: 12px 8px;
+    text-align: center;
+    width: 20%;
+  }
+  .kpi-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #626F86;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  .kpi-num {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0 0 2px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-unit {
+    font-size: 11px;
+    font-weight: 600;
+    color: #626F86;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: #626F86;
+    font-weight: 500;
+  }
+
+  /* Responsive Table Container */
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 22px;
+    border: 1px solid #DCDFE4;
+    border-radius: 6px;
+  }
+
+  /* Block Styled Tables */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 580px;
+  }
+  table.data-table thead th {
+    background: #091E42;
+    color: #FFFFFF;
+    padding: 11px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border: none;
+    white-space: nowrap;
+  }
+  table.data-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #E9F2FF;
+    vertical-align: middle;
+    color: #172B4D;
+  }
+  table.data-table tbody tr:nth-child(even) {
+    background-color: #FAFBFC;
+  }
+  table.data-table tbody tr:hover {
+    background-color: #F1F2F4;
+  }
+  table.data-table tfoot tr {
+    background: #E9F2FF;
+    border-top: 2px solid #0C66E4;
+  }
+  table.data-table tfoot td {
+    padding: 11px 12px;
+    font-weight: 800;
+    font-size: 12.5px;
+    color: #091E42;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  /* Badges & Buttons */
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-delivered { background: #DCFCE7; color: #15803D; }
+  .badge-inqa { background: #E0E7FF; color: #3730A3; }
+  .badge-inprogress { background: #FEF3C7; color: #92400E; }
+  .badge-ready { background: #F3E8FF; color: #6B21A8; }
+  .badge-awaiting { background: #FEE2E2; color: #B91C1C; }
+
+  .btn-link {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #0C66E4;
+    color: #FFFFFF !important;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn-link:hover {
+    background: #0055CC;
+  }
+
+  .team-chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .team-chip {
+    display: inline-block;
+    background: #F1F2F4;
+    color: #172B4D;
+    padding: 5px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #DCDFE4;
+    white-space: nowrap;
+  }
+  .team-chip:hover {
+    background: #DCDFE4;
+  }
+
+  .signature-box {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid #DCDFE4;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #172B4D;
+  }
+  .footer {
+    background: #FAFBFC;
+    padding: 14px 20px;
+    font-size: 11px;
+    color: #626F86;
+    border-top: 1px solid #DCDFE4;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* Mobile and Small Screen Responsiveness */
+  @media screen and (max-width: 640px) {
+    body {
+      padding: 8px;
+    }
+    .header-table td {
+      padding: 16px 18px;
+    }
+    .content {
+      padding: 16px 18px;
+    }
+    .header-title {
+      font-size: 18px;
+    }
+    .sprint-badge-corner {
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header with Current Sprint Variable at Top-Right -->
+  <table class="header-table">
+    <tr>
+      <td style="width: 65%;">
+        <div class="header-title">Sprint Delivery &amp; Predictability Overview</div>
+        <div class="header-subtitle">Delivery Health Report &bull; {{now.format("EEEE, dd MMMM yyyy")}}</div>
+      </td>
+      <td style="width: 35%; text-align: right;">
+        <div class="sprint-badge-corner">&#127937; {{currentSprint}}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="content">
+    <!-- 1. Executive Summary Heading -->
+    <div class="section-heading-highlight">Executive Summary</div>
+    <div class="summary-box">
+      <strong>Active Sprint Health Check ({{currentSprint}}):</strong> The tracked engineering teams (<strong>Hercules, Spectre, The A Team, Marvels, Knights, Avengers</strong>) currently have <strong>{{totalSprintSP}} SP</strong> in scope.
+      Of this, <strong>{{deliveredSP}} SP</strong> ({{deliveredCount}} issues) are delivered, and <strong>{{inqaSP}} SP</strong> are in QA/Review.
+      Overall predictability indicates <strong>{{predictableSP}} SP</strong> (<strong>{{#math}}round((({{predictableSP}} / {{totalSprintSP}}) * 100), 0){{/}}%</strong> of total scope) is delivered or in final verification stages.
+      {{#if(equals(awaitingSP, "0"))}}
+        There are currently <span style="color:#15803D; font-weight:700;">no blocked items awaiting information</span>.
+      {{/}}
+      {{#if(not(equals(awaitingSP, "0")))}}
+        <span style="color:#B91C1C; font-weight:700;">Attention: {{awaitingSP}} SP ({{awaitingCount}} issues) are in "AWAITING INFO"</span> and require immediate product/technical alignment.
+      {{/}}
+    </div>
+
+    <!-- KPI Metric Tiles (Auto-Fit Grid with Scroll Shield) -->
+    <div class="grid-wrapper">
+      <table class="grid" cellpadding="0" cellspacing="6">
+        <tr>
+          <td class="kpi-card" style="border-top: 3px solid #15803D;">
+            <div class="kpi-label">Delivered</div>
+            <div class="kpi-num" style="color: #15803D;">{{deliveredSP}} <span class="kpi-unit">SP</span></div>
+            <div class="kpi-sub">{{deliveredCount}} items</div>
+          </td>
+          <td class="kpi-card" style="border-top: 3px solid #3730A3;">
+            <div class="kpi-label">In QA / Review</div>
+            <div class="kpi-num" style="color: #3730A3;">{{inqaSP}} <span class="kpi-unit">SP</span></div>
+            <div class="kpi-sub">{{inqaCount}} items</div>
+          </td>
+          <td class="kpi-card" style="border-top: 3px solid #D97706;">
+            <div class="kpi-label">In Progress</div>
+            <div class="kpi-num" style="color: #D97706;">{{inprogressSP}} <span class="kpi-unit">SP</span></div>
+            <div class="kpi-sub">{{inprogressCount}} items</div>
+          </td>
+          <td class="kpi-card" style="border-top: 3px solid #6B21A8;">
+            <div class="kpi-label">Ready / Pipeline</div>
+            <div class="kpi-num" style="color: #6B21A8;">{{readySP}} <span class="kpi-unit">SP</span></div>
+            <div class="kpi-sub">{{readyCount}} items</div>
+          </td>
+          <td class="kpi-card" style="border-top: 3px solid #DC2626;">
+            <div class="kpi-label">Awaiting Info</div>
+            <div class="kpi-num" style="color: #DC2626;">{{awaitingSP}} <span class="kpi-unit">SP</span></div>
+            <div class="kpi-sub">{{awaitingCount}} items</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- 2. Delivery Stages Heading -->
+    <div class="section-heading-highlight">Delivery Stages &amp; Predictability Breakdown</div>
+
+    <!-- Table Wrapped in Auto-Fit Responsive Container -->
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 25%; text-align: left;">Status</th>
+            <th style="width: 37%; text-align: left;">Definition</th>
+            <th style="width: 11%; text-align: right;">Count</th>
+            <th style="width: 14%; text-align: right;">Story Points</th>
+            <th style="width: 13%; text-align: right;">JQL View</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align: left;"><span class="badge badge-delivered">&#10003; Delivered</span></td>
+            <td style="text-align: left; color: #44546F; font-size: 12.5px;">Items verified, closed, in Product UAT, merged, or released to Certification</td>
+            <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums;">{{deliveredCount}}</td>
+            <td style="text-align: right; font-weight: 800; color: #15803D; font-variant-numeric: tabular-nums;">{{deliveredSP}} SP</td>
+            <td style="text-align: right;">
+              <a class="btn-link" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20IN%20(Hercules%2C%20Spectre%2C%20%22The%20A%20Team%22%2C%20Marvels%2C%20Knights%2C%20Avengers)%20AND%20status%20IN%20(Closed%2C%20Completed%2C%20%22Product%20UAT%22%2C%20Merged%2C%20%22Released%20to%20Certification%22%2C%20%22Ready%20for%20Release%22%2C%20Approved%2C%20%22Customer%20Acceptance%22%2C%20%22Client%20Handover%22%2C%20%22Product%20Owner%20Acceptance%22%2C%20Released%2C%20%22Released.%22)%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">View &rarr;</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: left;"><span class="badge badge-inqa">&#9881; In QA / Review</span></td>
+            <td style="text-align: left; color: #44546F; font-size: 12.5px;">Near completion (100% completion potential within sprint)</td>
+            <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums;">{{inqaCount}}</td>
+            <td style="text-align: right; font-weight: 800; color: #3730A3; font-variant-numeric: tabular-nums;">{{inqaSP}} SP</td>
+            <td style="text-align: right;">
+              <a class="btn-link" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20IN%20(Hercules%2C%20Spectre%2C%20%22The%20A%20Team%22%2C%20Marvels%2C%20Knights%2C%20Avengers)%20AND%20status%20IN%20(%22Ready%20for%20QA%22%2C%20%22In%20QA%22%2C%20%22In%20Review%22)%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">View &rarr;</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: left;"><span class="badge badge-inprogress">&#9654; In Progress</span></td>
+            <td style="text-align: left; color: #44546F; font-size: 12.5px;">Active development with high probability of completion</td>
+            <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums;">{{inprogressCount}}</td>
+            <td style="text-align: right; font-weight: 800; color: #D97706; font-variant-numeric: tabular-nums;">{{inprogressSP}} SP</td>
+            <td style="text-align: right;">
+              <a class="btn-link" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20IN%20(Hercules%2C%20Spectre%2C%20%22The%20A%20Team%22%2C%20Marvels%2C%20Knights%2C%20Avengers)%20AND%20status%20IN%20(%22In%20Development%22%2C%20%22In%20progress%22)%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">View &rarr;</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: left;"><span class="badge badge-ready">&#9724; Ready for Dev</span></td>
+            <td style="text-align: left; color: #44546F; font-size: 12.5px;">Refined pipeline ready to be pulled into development</td>
+            <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums;">{{readyCount}}</td>
+            <td style="text-align: right; font-weight: 800; color: #6B21A8; font-variant-numeric: tabular-nums;">{{readySP}} SP</td>
+            <td style="text-align: right;">
+              <a class="btn-link" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20IN%20(Hercules%2C%20Spectre%2C%20%22The%20A%20Team%22%2C%20Marvels%2C%20Knights%2C%20Avengers)%20AND%20status%20IN%20(%22READY%20FOR%20DEVELOPMENT%22%2C%20%22To%20Be%20Started%22)%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">View &rarr;</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: left;"><span class="badge badge-awaiting">&#9888; Awaiting Info</span></td>
+            <td style="text-align: left; color: #44546F; font-size: 12.5px;">Blocked / needs alignment with Product or Tech</td>
+            <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums;">{{awaitingCount}}</td>
+            <td style="text-align: right; font-weight: 800; color: #DC2626; font-variant-numeric: tabular-nums;">{{awaitingSP}} SP</td>
+            <td style="text-align: right;">
+              <a class="btn-link" style="background:#DC2626;" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20IN%20(Hercules%2C%20Spectre%2C%20%22The%20A%20Team%22%2C%20Marvels%2C%20Knights%2C%20Avengers)%20AND%20status%20IN%20(%22AWAITING%20INFO%22)%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">View &rarr;</a>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" style="text-align: left;">TOTAL SPRINT SCOPE</td>
+            <td style="text-align: right; font-variant-numeric: tabular-nums;">{{#math}}{{deliveredCount}} + {{inqaCount}} + {{inprogressCount}} + {{readyCount}} + {{awaitingCount}}{{/}}</td>
+            <td style="text-align: right; color: #091E42; font-variant-numeric: tabular-nums;">{{totalSprintSP}} SP</td>
+            <td style="text-align: right;">
+              <a class="btn-link" style="background:#091E42;" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20IN%20(Hercules%2C%20Spectre%2C%20%22The%20A%20Team%22%2C%20Marvels%2C%20Knights%2C%20Avengers)%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">All Issues &rarr;</a>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- 3. Team-Wise Heading -->
+    <div class="section-heading-highlight">Team-Wise Quick Access Filters</div>
+    <p style="font-size:12.5px; color:#44546F; margin: 0 0 10px 0;">Click any team to inspect their {{currentSprint}} backlog directly in Jira:</p>
+    <div class="team-chip-container">
+      <a class="team-chip" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20%3D%20Hercules%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">&#128101; Hercules</a>
+      <a class="team-chip" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20%3D%20Spectre%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">&#128101; Spectre</a>
+      <a class="team-chip" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20%3D%20%22The%20A%20Team%22%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">&#128101; The A Team</a>
+      <a class="team-chip" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20%3D%20Marvels%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">&#128101; Marvels</a>
+      <a class="team-chip" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20%3D%20Knights%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">&#128101; Knights</a>
+      <a class="team-chip" href="https://sdsupport.atlassian.net/issues/?jql=Sprint%20%3D%20%22{{currentSprint.urlEncode}}%22%20AND%20%22Team%20Name%5BDropdown%5D%22%20%3D%20Avengers%20AND%20issuetype%20NOT%20IN%20(subTaskIssueTypes()%2C%20%22Impediment%20-%20Account%20Management%22%2C%20Impediments)">&#128101; Avengers</a>
+    </div>
+
+    <!-- 4. Awaiting Info Detail Table (Auto-Fit Responsive Container) -->
+    {{#if(not(equals(awaitingCount, "0")))}}
+    <div class="section-heading-danger">Action Required: Awaiting Info Items</div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 18%; text-align: left;">Key</th>
+            <th style="width: 48%; text-align: left;">Summary</th>
+            <th style="width: 22%; text-align: left;">Team Name</th>
+            <th style="width: 12%; text-align: right;">SP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#lookupIssues}}
+          <tr>
+            <td style="text-align: left;"><a href="{{url}}" style="color:#0C66E4; font-weight:700; text-decoration:none;">{{key}}</a></td>
+            <td style="text-align: left; color:#172B4D;">{{summary}}</td>
+            <td style="text-align: left; font-weight:600; color:#44546F;">{{fields.customfield_10468.value}}</td>
+            <td style="text-align: right; font-weight:800; color:#DC2626; font-variant-numeric: tabular-nums;">{{Story Points|0}}</td>
+          </tr>
+          {{/}}
+        </tbody>
+      </table>
+    </div>
+    {{/}}
+
+    <!-- Signature Block -->
+    <div class="signature-box">
+      Thanks, and Regards,<br>
+      <strong>Vallabha H D</strong><br>
+      <span style="color: #626F86; font-weight: 500;">Scrum Master</span>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    This digest is automatically generated by Jira Automation for delivery tracking across teams.<br>
+    To modify filters or cadence, update the <strong>Sprint Delivery &amp; Predictability Overview</strong> flow in Jira Settings.
+  </div>
+</div>
+
+</body>
+</html>
