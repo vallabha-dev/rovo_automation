@@ -1,0 +1,155 @@
+JQL: project = PKS AND issuetype NOT IN ("Epic", subTaskIssueTypes()) AND status IN ("AWAITING INFO", "In Development", "Ready for QA", "In QA", "In progress", "CODE REVIEW") AND "Team Name[Dropdown]" IN (Hercules, Spectre, "The A Team", Avengers, Marvels, Knights) AND Sprint IN openSprints() AND updated <= -3d ORDER BY status ASC, "cf[10468]" ASC
+create variable:inactiveSP
+smart value: {{lookupIssues.Story Points.sum|0}}
+create variable:inactiveCount
+smart value:{{lookupIssues.size|0}}
+----------------HTML-----------------
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; color: #172B4D; line-height: 1.5; max-width: 860px; margin: 0 auto; background-color: #FAFBFC; padding: 20px; border-radius: 8px;">
+
+  <!-- Executive Header -->
+  <div style="background-color: #091E42; color: #FFFFFF; border-radius: 6px 6px 0 0; padding: 18px 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.2px;">
+          PKS Sprint Quality & Inactivity Digest
+        </h2>
+        <p style="margin: 4px 0 0 0; font-size: 12px; color: #A5B2C6;">
+          Work items with no updates in &ge; 3 days across active sprints
+        </p>
+      </div>
+      <div style="text-align: right;">
+        <span style="background-color: #DE350B; color: #FFFFFF; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+          Action Required
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Executive Summary & KPI Cards -->
+  <div style="background-color: #FFFFFF; border: 1px solid #DFE1E6; border-top: none; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(9, 30, 66, 0.05);">
+    <p style="margin: 0 0 14px 0; color: #42526E; font-size: 12.5px; line-height: 1.5;">
+      <strong>Executive Overview:</strong> A total of <strong>{{#inactiveCount}}{{inactiveCount}}{{/inactiveCount}}{{^inactiveCount}}{{lookupIssues.size}}{{/inactiveCount}} active sprint work items</strong> across delivery squads (Hercules, Spectre, The A Team, Avengers, Marvels, Knights) have had no recorded activity for at least 3 business days, representing committed sprint velocity at risk.
+    </p>
+
+    <!-- KPI Metric Badges -->
+    <table style="width: 100%; border-collapse: separate; border-spacing: 10px 0; margin-bottom: 4px;">
+      <tr>
+        <!-- Metric 1: Stalled Work Items -->
+        <td style="background-color: #FFEBE6; border-left: 4px solid #DE350B; border-radius: 4px; padding: 12px 16px; width: 33%;">
+          <div style="font-size: 11px; font-weight: 700; color: #BF2600; text-transform: uppercase; letter-spacing: 0.5px;">Stalled Items</div>
+          <div style="font-size: 24px; font-weight: 800; color: #DE350B; margin-top: 4px;">
+            {{#inactiveCount}}{{inactiveCount}}{{/inactiveCount}}{{^inactiveCount}}{{lookupIssues.size}}{{/inactiveCount}}
+          </div>
+          <div style="font-size: 11px; color: #7A869A; margin-top: 2px;">Items needing triage</div>
+        </td>
+
+        <!-- Metric 2: Committed Story Points at Risk -->
+        <td style="background-color: #FFF0B3; border-left: 4px solid #FFAB00; border-radius: 4px; padding: 12px 16px; width: 33%;">
+          <div style="font-size: 11px; font-weight: 700; color: #974F0C; text-transform: uppercase; letter-spacing: 0.5px;">Capacity at Risk</div>
+          <div style="font-size: 24px; font-weight: 800; color: #172B4D; margin-top: 4px;">
+            {{#inactiveSP}}{{inactiveSP}}{{/inactiveSP}}{{^inactiveSP}}{{lookupIssues.Story Points.sum}}{{/inactiveSP}} <span style="font-size: 13px; font-weight: 600; color: #5E6C84;">SP</span>
+          </div>
+          <div style="font-size: 11px; color: #7A869A; margin-top: 2px;">Committed sprint points</div>
+        </td>
+
+        <!-- Metric 3: Staleness SLA -->
+        <td style="background-color: #EAE6FF; border-left: 4px solid #6554C0; border-radius: 4px; padding: 12px 16px; width: 33%;">
+          <div style="font-size: 11px; font-weight: 700; color: #403294; text-transform: uppercase; letter-spacing: 0.5px;">Inactivity Limit</div>
+          <div style="font-size: 24px; font-weight: 800; color: #403294; margin-top: 4px;">&ge; 3 Days</div>
+          <div style="font-size: 11px; color: #7A869A; margin-top: 2px;">No comments, transitions, or edits</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Detail Table Container -->
+  <div style="background-color: #FFFFFF; border: 1px solid #DFE1E6; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(9, 30, 66, 0.05);">
+    <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+      <!-- Table Headings -->
+      <thead>
+        <tr style="background-color: #F4F5F7; color: #5E6C84; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #DFE1E6;">
+          <th style="padding: 10px 12px; text-align: left; width: 85px;">Key</th>
+          <th style="padding: 10px 12px; text-align: left; width: 105px;">Team</th>
+          <th style="padding: 10px 14px; text-align: left;">Summary</th>
+          <th style="padding: 10px 8px; text-align: center; width: 40px;">SP</th>
+          <th style="padding: 10px 12px; text-align: left; width: 130px;">Assignee</th>
+          <th style="padding: 10px 12px; text-align: center; width: 115px;">Status</th>
+          <th style="padding: 10px 12px; text-align: center; width: 90px;">Last Active</th>
+        </tr>
+      </thead>
+
+      <!-- Table Body -->
+      <tbody>
+        {{#lookupIssues}}
+        <tr style="border-bottom: 1px solid #EBECF0; background-color: #FFFFFF;">
+          <!-- Key -->
+          <td style="padding: 10px 12px; white-space: nowrap; font-weight: 600;">
+            <a href="{{url}}" style="color: #0052CC; text-decoration: none;">{{key}}</a>
+          </td>
+
+          <!-- Team -->
+          <td style="padding: 10px 12px; white-space: nowrap;">
+            <span style="background-color: #EAE6FF; color: #403294; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; display: inline-block;">
+              {{#customfield_10468.value}}{{customfield_10468.value}}{{/customfield_10468.value}}
+              {{^customfield_10468.value}}{{#customfield_10468}}{{customfield_10468}}{{/customfield_10468}}{{/customfield_10468.value}}
+              {{^customfield_10468}}{{#Team Name.value}}{{Team Name.value}}{{/Team Name.value}}{{^Team Name.value}}—{{/Team Name.value}}{{/customfield_10468}}
+            </span>
+          </td>
+
+          <!-- Summary -->
+          <td style="padding: 10px 14px; color: #172B4D; font-size: 12px; line-height: 1.4;">
+            {{summary}}
+          </td>
+
+          <!-- Story Points -->
+          <td style="padding: 10px 8px; text-align: center; font-weight: 700; color: #253858;">
+            {{#Story Points}}{{Story Points}}{{/Story Points}}{{^Story Points}}—{{/Story Points}}
+          </td>
+
+          <!-- Assignee -->
+          <td style="padding: 10px 12px; white-space: nowrap; font-size: 12px;">
+            {{#assignee.displayName}}
+              <span style="font-weight: 500; color: #172B4D;">{{assignee.displayName}}</span>
+            {{/assignee.displayName}}
+            {{^assignee.displayName}}
+              <span style="color: #8993A4; font-style: italic;">Unassigned</span>
+            {{/assignee.displayName}}
+          </td>
+
+          <!-- Status Badge -->
+          <td style="padding: 10px 12px; text-align: center; white-space: nowrap;">
+            <span style="background-color: #DFE1E6; color: #42526E; padding: 2px 8px; border-radius: 3px; font-weight: 600; font-size: 10.5px; text-transform: uppercase; display: inline-block;">
+              {{status.name}}
+            </span>
+          </td>
+
+          <!-- Last Updated Date -->
+          <td style="padding: 10px 12px; text-align: center; white-space: nowrap; font-size: 11px; font-weight: 600; color: #DE350B;">
+            {{updated.format("dd/MMM/yy")}}
+          </td>
+        </tr>
+        {{/lookupIssues}}
+      </tbody>
+
+      <!-- Table Footer -->
+      <tfoot>
+        <tr style="background-color: #F4F5F7;">
+          <td colspan="7" style="padding: 12px 16px; font-size: 11.5px; color: #42526E; line-height: 1.5; border-top: 1px solid #DFE1E6;">
+            📋 <strong>Immediate Next Steps:</strong>
+            <ul style="margin: 4px 0 0 0; padding-left: 18px; color: #5E6C84;">
+              <li><strong>Development / Review:</strong> Reassign, push code review updates, or flag external impediments.</li>
+              <li><strong>Ready for QA / In QA:</strong> QA owners to update test execution status or raise missing test prerequisites.</li>
+              <li><strong>Awaiting Info:</strong> Follow up with product/stakeholders or move out of the active sprint if blocked externally.</li>
+            </ul>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Sign-off Footnote -->
+  <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #8993A4;">
+    <span>Scope: PKS • Hercules, Spectre, The A Team, Avengers, Marvels, Knights</span>
+    <span>Automated Delivery Flow Notification • Daily Standup Sync</span>
+  </div>
+</div>
