@@ -1,0 +1,223 @@
+-------------Flow Architecture--------------------
+Trigger: Scheduled (Daily at 09:30 AM)
+│  ⚠️ "Run a JQL search and pass results to the rule" must be UNCHECKED
+│
+├── [ACTIVITY 1: Overdue & Amber Workflow]
+│   │
+│   ├── 1. Action: Lookup issues
+│   │      └─ JQL: Overdue active sprint tickets (duedate <= now())
+│   │
+│   ├── 2. Condition: Advanced compare
+│   │      └─ {{lookupIssues.size}} > 0 (prevents sending empty reports)
+│   │
+│   ├── 3. Action: Send Microsoft Teams message
+│   │      └─ Sends ONE consolidated table listing all overdue tickets
+│   │
+│   └── 4. Branch rule (Related issues):
+│          ├─ JQL: key in ({{lookupIssues.join(",")}})
+│          └─ Action: Edit issue / Transition issue
+│             ├─ RAG / Status → "Amber"
+│             └─ Status Summary → "Delay in closing the ticket as per planned timelines, hence marked this ticket RAG as Amber."
+│
+└── [ACTIVITY 2: Missing Due Date Workflow]
+    │
+    ├── 1. Action: Lookup issues
+    │      └─ JQL: Missing due date tickets (duedate is EMPTY)
+    │
+    ├── 2. Condition: Advanced compare
+    │      └─ {{lookupIssues.size}} > 0
+    │
+    └── 3. Action: Send Microsoft Teams message
+           └─ Sends ONE consolidated table listing all tickets missing due dates
+---------------├── [ACTIVITY 1: Overdue & Amber Workflow]--------------
+JQL: "team name[dropdown]" IN ("Hercules", "Spectre", "Avengers", "Knights", "The A Team", "Marvels") 
+AND issuetype != Sub-task 
+AND issuetype NOT IN (Epic, "Production Issue") 
+AND duedate <= now() AND duedate != now() 
+AND sprint IN openSprints() 
+AND status NOT IN (Approved, Completed, Rejected, Resolved, Rollbacked, "Released.", Released, Merged, Declined, Done, Closed, Cancelled, Canceled, "Ready for Release", "Product UAT", "Product Owner Acceptance", "Released to Certification") 
+AND issuetype NOT IN ("Impediment - Account Management", Impediments) 
+ORDER BY "cf[10468]" ASC, created DESC
+------------------------HTML------------------
+<div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; font-size: 12px; color: #172B4D; max-width: 100%;">
+  <table style="width: 100%; border-collapse: collapse; border: 1px solid #DFE1E6; background-color: #FFFFFF;">
+    <!-- Alert Header Banner -->
+    <thead>
+      <tr style="background-color: #FFFBE6; border-bottom: 2px solid #FFAB00;">
+        <th colspan="6" style="padding: 12px 14px; text-align: left;">
+          <div style="font-size: 14px; font-weight: bold; color: #BF2600; margin-bottom: 4px;">
+            ⚠️ Overdue Sprint Work Items Alert &mdash; RAG Status: 
+            <span style="background-color: #FFAB00; color: #172B4D; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: bold;">AMBER</span>
+          </div>
+          <div style="font-size: 11px; font-weight: normal; color: #5E6C84; line-height: 1.4;">
+            <strong>Status Summary:</strong> <em>"Delay in closing the ticket as per planned timelines, hence marked this ticket RAG as Amber."</em><br />
+            <strong>Total Overdue Items:</strong> {{lookupIssues.size}} | <strong>Run Time:</strong> 09:30 AM
+          </div>
+        </th>
+      </tr>
+
+      <!-- Column Headings -->
+      <tr style="background-color: #F4F5F7; color: #5E6C84; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #C1C7D0;">
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6; width: 85px;">Key</th>
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6; width: 100px;">Team Name</th>
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6;">Summary</th>
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6; width: 120px;">Assignee</th>
+        <th style="padding: 8px 10px; text-align: center; border: 1px solid #DFE1E6; width: 85px;">Due Date</th>
+        <th style="padding: 8px 10px; text-align: center; border: 1px solid #DFE1E6; width: 65px;">RAG</th>
+      </tr>
+    </thead>
+
+    <!-- Table Rows -->
+    <tbody>
+      {{#lookupIssues}}
+      <tr style="border-bottom: 1px solid #DFE1E6;">
+        <!-- Key -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; white-space: nowrap; font-weight: 600;">
+          <a href="{{url}}" style="color: #0052CC; text-decoration: none;">{{key}}</a>
+        </td>
+
+        <!-- Team Name -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; color: #42526E; white-space: nowrap;">
+          {{#customfield_10468.value}}{{customfield_10468.value}}{{/customfield_10468.value}}
+          {{^customfield_10468.value}}{{#customfield_10468}}{{customfield_10468}}{{/customfield_10468}}{{/customfield_10468.value}}
+          {{^customfield_10468}}{{#Team Name.value}}{{Team Name.value}}{{/Team Name.value}}{{^Team Name.value}}-{{/Team Name.value}}{{/customfield_10468}}
+        </td>
+
+        <!-- Summary -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; color: #172B4D;">
+          {{summary}}
+        </td>
+
+        <!-- Assignee -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; color: #42526E; white-space: nowrap;">
+          {{#assignee.displayName}}{{assignee.displayName}}{{/assignee.displayName}}
+          {{^assignee.displayName}}<span style="color: #A5ADBA; font-style: italic;">Unassigned</span>{{/assignee.displayName}}
+        </td>
+
+        <!-- Due Date -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; text-align: center; white-space: nowrap; color: #DE350B; font-weight: 600;">
+          {{duedate.format("dd/MMM/yy")}}
+        </td>
+
+        <!-- RAG Badge -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; text-align: center; white-space: nowrap;">
+          <span style="background-color: #FFAB00; color: #172B4D; padding: 2px 6px; border-radius: 3px; font-weight: bold; font-size: 10px; text-transform: uppercase;">
+            Amber
+          </span>
+        </td>
+      </tr>
+      {{/lookupIssues}}
+    </tbody>
+
+    <!-- Footer -->
+    <tfoot>
+      <tr style="background-color: #F4F5F7; border-top: 2px solid #DFE1E6;">
+        <td colspan="6" style="padding: 8px 12px; font-size: 11px; color: #5E6C84; line-height: 1.4;">
+          <strong>Action Required:</strong> Assignees, please add root-cause comments and updated ETAs to your tickets ahead of stand-up.
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+----------------------------[ACTIVITY 2: Missing Due Date Workflow]--------------------------
+JQL: "team name[dropdown]" IN ("Hercules", "Spectre", "Avengers", "Knights", "Marvels", "The A Team") 
+AND issuetype != Sub-task 
+AND issuetype NOT IN (Epic, "Production Issue") 
+AND duedate is EMPTY 
+AND sprint IN openSprints() 
+AND status NOT IN (Approved, Completed, Rejected, Resolved, Rollbacked, "Released.", Released, Merged, Declined, Done, Closed, Cancelled, Canceled, "Ready for Release", "Product UAT", "Product Owner Acceptance", "Released to Certification", "AWAITING INFO") 
+AND issuetype NOT IN ("Impediment - Account Management", Impediments) 
+ORDER BY "cf[10409]" DESC, "cf[10468]" ASC, created DESC
+-----------------------------HTML---------------------------
+<div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; font-size: 12px; color: #172B4D; max-width: 100%;">
+  <table style="width: 100%; border-collapse: collapse; border: 1px solid #DFE1E6; background-color: #FFFFFF;">
+    
+    <!-- Header Banner -->
+    <thead>
+      <tr style="background-color: #1F4E79; border-bottom: 2px solid #143552;">
+        <th colspan="6" style="padding: 12px 14px; text-align: left;">
+          <div style="font-size: 14px; font-weight: bold; color: #FFFFFF; margin-bottom: 4px;">
+            📋 Active Sprint Work Items &mdash; NO DUE DATE REPORT
+          </div>
+          <div style="font-size: 11px; font-weight: normal; color: #EAF2F8; line-height: 1.4;">
+            <strong>Target:</strong> Active sprint items missing target completion dates.<br />
+            <strong>Total Items Requiring Date:</strong> {{lookupIssues.size}} | <strong>Scheduled Run:</strong> 09:30 AM
+          </div>
+        </th>
+      </tr>
+
+      <!-- Sprint Overview & Filter Link Banner -->
+      <tr style="background-color: #F4F5F7; border-bottom: 1px solid #DFE1E6;">
+        <td colspan="6" style="padding: 10px 14px; color: #42526E; font-size: 11px; line-height: 1.5;">
+          <strong>Teams Monitored:</strong> Hercules, Spectre, Avengers, Knights, Marvels, The A Team.<br />
+          <em>Tickets below are grouped by Team Name. Please set target dates prior to the daily stand-up.</em>
+        </td>
+      </tr>
+
+      <!-- Column Headings -->
+      <tr style="background-color: #FFFFFF; color: #5E6C84; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #DFE1E6;">
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6; width: 85px;">Key</th>
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6; width: 110px;">Team Name</th>
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6;">Summary</th>
+        <th style="padding: 8px 10px; text-align: left; border: 1px solid #DFE1E6; width: 120px;">Assignee</th>
+        <th style="padding: 8px 10px; text-align: center; border: 1px solid #DFE1E6; width: 95px;">Status</th>
+        <th style="padding: 8px 10px; text-align: center; border: 1px solid #DFE1E6; width: 85px;">Due Date</th>
+      </tr>
+    </thead>
+
+    <!-- Individual Ticket Rows -->
+    <tbody>
+      {{#lookupIssues}}
+      <tr style="border-bottom: 1px solid #DFE1E6;">
+        <!-- 1. Key -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; white-space: nowrap; font-weight: 600;">
+          <a href="{{url}}" style="color: #1F4E79; text-decoration: none;">{{key}}</a>
+        </td>
+
+        <!-- 2. Team Name with Badge -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; white-space: nowrap;">
+          <span style="background-color: #EAE6FF; color: #403294; padding: 2px 7px; border-radius: 3px; font-weight: 600; font-size: 11px; display: inline-block;">
+            {{#customfield_10468.value}}{{customfield_10468.value}}{{/customfield_10468.value}}
+            {{^customfield_10468.value}}{{#customfield_10468}}{{customfield_10468}}{{/customfield_10468}}{{/customfield_10468.value}}
+            {{^customfield_10468}}{{#Team Name.value}}{{Team Name.value}}{{/Team Name.value}}{{^Team Name.value}}-{{/Team Name.value}}{{/customfield_10468}}
+          </span>
+        </td>
+
+        <!-- 3. Summary -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; color: #172B4D;">
+          {{summary}}
+        </td>
+
+        <!-- 4. Assignee -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; color: #42526E; white-space: nowrap;">
+          {{#assignee.displayName}}{{assignee.displayName}}{{/assignee.displayName}}
+          {{^assignee.displayName}}<span style="color: #A5ADBA; font-style: italic;">Unassigned</span>{{/assignee.displayName}}
+        </td>
+
+        <!-- 5. Status -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; text-align: center; white-space: nowrap;">
+          <span style="background-color: #EBECF0; color: #172B4D; padding: 2px 6px; border-radius: 3px; font-size: 11px;">
+            {{status.name}}
+          </span>
+        </td>
+
+        <!-- 6. Due Date Badge -->
+        <td style="padding: 6px 10px; border: 1px solid #DFE1E6; text-align: center; white-space: nowrap;">
+          <span style="background-color: #FFEBE6; color: #DE350B; padding: 2px 6px; border-radius: 3px; font-weight: bold; font-size: 10px; text-transform: uppercase;">
+            Not Set
+          </span>
+        </td>
+      </tr>
+      {{/lookupIssues}}
+    </tbody>
+
+    <!-- Action Footer -->
+    <tfoot>
+      <tr style="background-color: #F4F5F7; border-top: 2px solid #DFE1E6;">
+        <td colspan="6" style="padding: 8px 12px; font-size: 11px; color: #5E6C84; line-height: 1.4;">
+          <strong>Action Required:</strong> Assignees, please review your active sprint tickets above and add estimated completion dates before stand-up.
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
